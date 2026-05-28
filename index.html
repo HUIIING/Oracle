@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>问卜 · 温柔版</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+SC:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8f2ec;
+      --bg-2: #fcf8f4;
+      --text: #5d4b46;
+      --text-soft: #8f7a73;
+      --line: rgba(154, 126, 117, 0.14);
+      --accent: #c98f8f;
+      --shadow: 0 14px 34px rgba(123, 95, 86, 0.09);
+      --radius-xl: 24px;
+      --transition: 340ms cubic-bezier(.22, 1, .36, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(233, 201, 195, 0.28), transparent 24%),
+        radial-gradient(circle at 86% 16%, rgba(215, 227, 210, 0.24), transparent 22%),
+        linear-gradient(180deg, var(--bg-2), var(--bg));
+      color: var(--text);
+      font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      padding: 14px 14px calc(20px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+
+    .page {
+      width: min(820px, 100%);
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .halo {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(72px);
+      opacity: 0.34;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .halo-1 {
+      width: 220px;
+      height: 220px;
+      background: rgba(224, 180, 180, 0.24);
+      top: 3vh;
+      left: -30px;
+    }
+
+    .halo-2 {
+      width: 240px;
+      height: 240px;
+      background: rgba(197, 214, 192, 0.2);
+      right: -30px;
+      top: 22vh;
+    }
+
+    .stack {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .panel {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,251,248,0.92), rgba(255,247,241,0.84));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+    }
+
+    .panel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.18), transparent 36%),
+        linear-gradient(180deg, transparent, rgba(214, 188, 176, 0.04));
+      pointer-events: none;
+    }
+
+    .hero {
+      padding: 18px 16px 8px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(156,123,112,.55));
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-family: "Cormorant Garamond", "Noto Serif SC", serif;
+      font-size: clamp(30px, 8vw, 48px);
+      line-height: 0.98;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: #6a5650;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      color: var(--text-soft);
+      font-size: 13px;
+      line-height: 1.75;
+    }
+
+    .controls {
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .label {
+      font-size: 12px;
+      color: #9a827a;
+      margin-bottom: 6px;
+    }
+
+    .input,
+    .textarea {
+      width: 100%;
+      border: 1px solid rgba(164, 132, 122, 0.18);
+      background: rgba(255, 252, 249, 0.9);
+      color: var(--text);
+      border-radius: 14px;
+      outline: none;
+      transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition), background var(--transition);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.6);
+      font-family: inherit;
+    }
+
+    .input {
+      height: 46px;
+      padding: 0 14px;
+      font-size: 14px;
+    }
+
+    .textarea {
+      min-height: 88px;
+      resize: vertical;
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .input:focus,
+    .textarea:focus {
+      border-color: rgba(201, 143, 143, 0.5);
+      box-shadow:
+        0 0 0 6px rgba(201, 143, 143, 0.08),
+        inset 0 1px 0 rgba(255,255,255,.8);
+      background: rgba(255, 253, 250, 0.96);
+    }
+
+    .mode-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mode-card { position: relative; }
+
+    .mode-card input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .mode-card label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 42px;
+      padding: 8px 6px;
+      border-radius: 13px;
+      border: 1px solid rgba(167, 135, 126, 0.15);
+      background: linear-gradient(180deg, rgba(255,252,249,0.94), rgba(252,244,238,0.76));
+      cursor: pointer;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition), background var(--transition), color var(--transition);
+      font-size: 12px;
+      color: #7d6560;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .mode-card input:checked + label {
+      border-color: rgba(201, 143, 143, 0.42);
+      background: linear-gradient(180deg, rgba(255,250,247,0.98), rgba(249,236,229,0.88));
+      box-shadow:
+        0 8px 18px rgba(171, 127, 118, 0.08),
+        0 0 0 4px rgba(201, 143, 143, 0.07);
+      color: #6f5751;
+    }
+
+    .mode-card label:active { transform: scale(0.985); }
+
+    .custom-area { display: none; }
+    .custom-area.open { display: block; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .seed-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .helper {
+      font-size: 12px;
+      color: #9a827a;
+      line-height: 1.65;
+      margin-top: 6px;
+    }
+
+    .tiny-btn,
+    .primary-btn {
+      border: none;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition), filter var(--transition), background var(--transition);
+      font-family: inherit;
+    }
+
+    .tiny-btn {
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 14px;
+      background: rgba(255, 248, 244, 0.88);
+      color: #8e756e;
+      border: 1px solid rgba(167, 135, 126, 0.16);
+      min-width: 98px;
+    }
+
+    .primary-btn {
+      position: relative;
+      width: 100%;
+      height: 50px;
+      border-radius: 999px;
+      padding: 0 20px;
+      background: linear-gradient(135deg, #cb9895, #ddb9aa);
+      color: #fffaf7;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      box-shadow: 0 12px 24px rgba(193, 143, 135, 0.22);
+      overflow: hidden;
+    }
+
+    .primary-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 20%, rgba(255,255,255,.28) 50%, transparent 80%);
+      transform: translateX(-120%);
+      opacity: 0;
+    }
+
+    .primary-btn.firing {
+      box-shadow:
+        0 0 0 8px rgba(201, 143, 143, 0.08),
+        0 0 28px rgba(222, 185, 170, 0.36),
+        0 12px 24px rgba(193, 143, 135, 0.26);
+      filter: saturate(1.06) brightness(1.03);
+    }
+
+    .primary-btn.firing::after {
+      opacity: 1;
+      animation: shine 720ms cubic-bezier(.22, 1, .36, 1);
+    }
+
+    @keyframes shine {
+      from { transform: translateX(-120%); }
+      to { transform: translateX(130%); }
+    }
+
+    .answer-panel {
+      padding: 16px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: box-shadow var(--transition), border-color var(--transition), transform var(--transition);
+      position: relative;
+      margin-top: 2px;
+    }
+
+    .answer-panel::before {
+      content: "";
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      right: -30px;
+      top: -24px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(220, 198, 190, 0.24), transparent 68%);
+      pointer-events: none;
+    }
+
+    .answer-panel.flash {
+      border-color: rgba(201, 143, 143, 0.38);
+      box-shadow:
+        0 0 0 8px rgba(201, 143, 143, 0.08),
+        0 14px 36px rgba(184, 144, 136, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .answer-kicker {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #aa8e85;
+    }
+
+    .question-preview {
+      margin-top: 10px;
+      color: #9f8880;
+      line-height: 1.7;
+      min-height: 44px;
+      font-size: 13px;
+    }
+
+    .answer-main {
+      margin: 16px 0 12px;
+      font-family: "Cormorant Garamond", "Noto Serif SC", serif;
+      font-size: clamp(42px, 12vw, 64px);
+      line-height: 1.02;
+      color: #6b5650;
+      letter-spacing: -0.03em;
+      min-height: 82px;
+      display: flex;
+      align-items: center;
+      word-break: break-word;
+    }
+
+    .answer-main.reveal {
+      animation: riseIn 640ms cubic-bezier(.22, 1, .36, 1);
+    }
+
+    @keyframes riseIn {
+      0% {
+        opacity: 0;
+        transform: translateY(12px) scale(0.986);
+        filter: blur(4px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    .answer-foot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 251, 247, 0.84);
+      border: 1px solid rgba(165, 133, 123, 0.12);
+      color: #917973;
+      font-size: 12px;
+    }
+
+    .watermark {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 10px 0 0;
+      color: #b49c94;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      user-select: none;
+    }
+
+    @media (min-width: 760px) {
+      body { padding: 18px 18px 24px; }
+      .page { width: min(820px, 100%); }
+      .hero { padding: 20px 20px 4px; }
+      .controls { padding: 18px; }
+      .textarea { min-height: 104px; }
+      .answer-panel { min-height: 250px; }
+    }
+
+    @media (max-width: 420px) {
+      .mode-row { gap: 6px; }
+      .mode-card label {
+        min-height: 40px;
+        font-size: 11px;
+        padding: 8px 4px;
+      }
+      .answer-main { font-size: clamp(36px, 12vw, 52px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="halo halo-1"></div>
+  <div class="halo halo-2"></div>
+
+  <main class="page">
+    <section class="stack">
+      <section class="panel hero">
+        <div class="eyebrow">gentle oracle</div>
+        <h1>问一问此刻的心</h1>
+        <p>给自己一个轻一点、软一点，但足够明确的小答案。</p>
+      </section>
+
+      <section class="panel controls">
+        <div>
+          <div class="label">你的问题</div>
+          <textarea id="question" class="textarea"></textarea>
+        </div>
+
+        <div>
+          <div class="label">回答模式</div>
+          <div class="mode-row">
+            <div class="mode-card">
+              <input type="radio" name="mode" id="mode-yesno" value="yesno" checked />
+              <label for="mode-yesno">Yes / No</label>
+            </div>
+            <div class="mode-card">
+              <input type="radio" name="mode" id="mode-wind" value="wind" />
+              <label for="mode-wind">随机之风</label>
+            </div>
+            <div class="mode-card">
+              <input type="radio" name="mode" id="mode-custom" value="custom" />
+              <label for="mode-custom">自定义</label>
+            </div>
+            <div class="mode-card">
+              <input type="radio" name="mode" id="mode-number" value="number" />
+              <label for="mode-number">数字</label>
+            </div>
+          </div>
+        </div>
+
+        <div id="customWrap" class="custom-area">
+          <div class="label">自定义回答</div>
+          <textarea id="customAnswers" class="textarea"></textarea>
+          <div class="helper">每行一条，至少输入两条。</div>
+        </div>
+
+        <div id="numberWrap" class="custom-area">
+          <div class="label">数字范围</div>
+          <div class="two-col">
+            <input id="minNumber" class="input" type="number" value="1" />
+            <input id="maxNumber" class="input" type="number" value="100" />
+          </div>
+        </div>
+
+        <div>
+          <div class="label">心里的数字（可选）</div>
+          <div class="seed-row">
+            <input id="seedInput" class="input" type="text" />
+            <button id="randomSeedBtn" class="tiny-btn" type="button">帮我想一个</button>
+          </div>
+          <div class="helper">这个数字会带上你的意志参与到结果中，让结果更有“属于这一刻”的感觉。</div>
+        </div>
+
+        <button id="askBtn" class="primary-btn" type="button">开始问卜</button>
+
+        <section id="answerPanel" class="panel answer-panel">
+          <div>
+            <div class="answer-kicker">answer</div>
+            <div id="questionPreview" class="question-preview">还没有问题。你可以先写下此刻最想知道的那件事。</div>
+          </div>
+
+          <div id="answerMain" class="answer-main">静静等你开口</div>
+
+          <div class="answer-foot">
+            <div id="modePill" class="pill">模式：Yes / No</div>
+            <div id="seedPill" class="pill">心里数字：未输入</div>
+          </div>
+        </section>
+      </section>
+    </section>
+
+    <div class="watermark">@8864Lab</div>
+  </main>
+
+  <script>
+    const questionEl = document.getElementById('question');
+    const customAnswersEl = document.getElementById('customAnswers');
+    const minNumberEl = document.getElementById('minNumber');
+    const maxNumberEl = document.getElementById('maxNumber');
+    const seedInputEl = document.getElementById('seedInput');
+    const askBtn = document.getElementById('askBtn');
+    const randomSeedBtn = document.getElementById('randomSeedBtn');
+
+    const customWrap = document.getElementById('customWrap');
+    const numberWrap = document.getElementById('numberWrap');
+
+    const answerPanel = document.getElementById('answerPanel');
+    const answerMain = document.getElementById('answerMain');
+    const questionPreview = document.getElementById('questionPreview');
+    const modePill = document.getElementById('modePill');
+    const seedPill = document.getElementById('seedPill');
+
+    let askCount = 0;
+
+    const modeLabels = {
+      yesno: 'Yes / No',
+      wind: '随机之风',
+      custom: '自定义',
+      number: '数字'
+    };
+
+    const yesNoAnswers = ['Yes', 'No'];
+
+    const windAnswers = [
+      '可以试试',
+      '值得迈一步',
+      '顺着心意去做',
+      '现在是好时机',
+      '勇敢去行动',
+      '先观察一下',
+      '慢一点也没关系',
+      '先把自己放稳',
+      '暂无定论',
+      '现在不太适合',
+      '先不要',
+      '再考虑一下',
+      '暂时不必往前推',
+      '还看不清',
+      '答案还在路上',
+      '再等等会更明朗',
+      '改变方向',
+      '不要忽视自己的力量',
+      '果断放弃',
+      '再坚持一下',
+      '享受当下',
+      '感受当下',
+      '不合适'
+    ];
+
+    function getCurrentMode() {
+      return document.querySelector('input[name="mode"]:checked').value;
+    }
+
+    function updateModeView() {
+      const mode = getCurrentMode();
+      customWrap.classList.toggle('open', mode === 'custom');
+      numberWrap.classList.toggle('open', mode === 'number');
+      modePill.textContent = `模式：${modeLabels[mode]}`;
+    }
+
+    document.querySelectorAll('input[name="mode"]').forEach(el => {
+      el.addEventListener('change', updateModeView);
+    });
+
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function mulberry32(seed) {
+      let t = seed >>> 0;
+      return function () {
+        t += 0x6D2B79F5;
+        let r = Math.imul(t ^ (t >>> 15), 1 | t);
+        r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+        return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function createMixedSeed() {
+      const question = questionEl.value.trim();
+      const mode = getCurrentMode();
+      const custom = customAnswersEl.value.trim();
+      const min = minNumberEl.value.trim();
+      const max = maxNumberEl.value.trim();
+      const userSeed = seedInputEl.value.trim();
+
+      const baseText = [question, mode, custom, min, max].join('|');
+      const baseHash = hashString(baseText);
+
+      const userHash = hashString(`user:${userSeed || 'empty'}`);
+      const timeHash = hashString(`time:${Date.now()}`);
+      const perfHash = hashString(`perf:${performance.now()}`);
+      const randomHash = hashString(`rand:${Math.random()}`);
+      const counterHash = hashString(`count:${++askCount}`);
+
+      let mixed =
+        baseHash ^
+        userHash ^
+        timeHash ^
+        perfHash ^
+        randomHash ^
+        counterHash;
+
+      mixed ^= mixed >>> 16;
+      mixed = Math.imul(mixed, 2246822507);
+      mixed ^= mixed >>> 13;
+      mixed = Math.imul(mixed, 3266489909);
+      mixed ^= mixed >>> 16;
+
+      return mixed >>> 0;
+    }
+
+    function getRandomGenerator() {
+      return mulberry32(createMixedSeed());
+    }
+
+    function pickFromList(list, rand) {
+      const index = Math.floor(rand() * list.length);
+      return list[index];
+    }
+
+    function generateAnswer() {
+      const mode = getCurrentMode();
+      const rand = getRandomGenerator();
+
+      if (mode === 'yesno') return pickFromList(yesNoAnswers, rand);
+      if (mode === 'wind') return pickFromList(windAnswers, rand);
+
+      if (mode === 'custom') {
+        const list = customAnswersEl.value
+          .split('\n')
+          .map(item => item.trim())
+          .filter(Boolean);
+
+        if (list.length < 2) throw new Error('请至少输入两条自定义回答。');
+        return pickFromList(list, rand);
+      }
+
+      if (mode === 'number') {
+        let min = Number(minNumberEl.value);
+        let max = Number(maxNumberEl.value);
+
+        if (!Number.isFinite(min) || !Number.isFinite(max)) {
+          throw new Error('请输入有效的数字范围。');
+        }
+
+        if (min > max) [min, max] = [max, min];
+        min = Math.floor(min);
+        max = Math.floor(max);
+
+        const spread = max - min + 1;
+        return String(Math.floor(rand() * spread) + min);
+      }
+
+      return '......';
+    }
+
+    function animateAnswer(text) {
+      answerMain.classList.remove('reveal');
+      void answerMain.offsetWidth;
+      answerMain.textContent = text;
+      answerMain.classList.add('reveal');
+
+      answerPanel.classList.remove('flash');
+      void answerPanel.offsetWidth;
+      answerPanel.classList.add('flash');
+
+      setTimeout(() => {
+        answerPanel.classList.remove('flash');
+      }, 900);
+    }
+
+    function triggerButtonFeedback() {
+      askBtn.classList.remove('firing');
+      void askBtn.offsetWidth;
+      askBtn.classList.add('firing');
+
+      setTimeout(() => {
+        askBtn.classList.remove('firing');
+      }, 820);
+    }
+
+    function askOracle() {
+      const question = questionEl.value.trim();
+      const seed = seedInputEl.value.trim();
+
+      triggerButtonFeedback();
+
+      questionPreview.textContent = question
+        ? `“${question}”`
+        : '你没有写下问题，这次更像是为此刻心绪抽一阵风。';
+
+      seedPill.textContent = `心里数字：${seed || '未输入'}`;
+      modePill.textContent = `模式：${modeLabels[getCurrentMode()]}`;
+
+      try {
+        const answer = generateAnswer();
+        setTimeout(() => animateAnswer(answer), 110);
+      } catch (error) {
+        setTimeout(() => animateAnswer(error.message || '现在还不能回答你'), 110);
+      }
+    }
+
+    askBtn.addEventListener('click', askOracle);
+
+    questionEl.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') askOracle();
+    });
+
+    randomSeedBtn.addEventListener('click', () => {
+      const n = Math.floor(Math.random() * 9999) + 1;
+      seedInputEl.value = String(n);
+      seedPill.textContent = `心里数字：${n}`;
+    });
+
+    updateModeView();
+  </script>
+</body>
+</html>
